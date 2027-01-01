@@ -1,0 +1,86 @@
+PRODUCT PHOTO GUIDE - Kalpavriksha Products page
+============================================================
+
+Each product needs ONE photo. The file name must be the product's 'slug' (below).
+
+Quick steps (Windows)
+  1. Put your photos in the folder  product_photos_inbox\  (it is created the first time you run the tool).
+     Name each file with the slug, e.g.  virgin-coconut-oil.jpg
+  2. Run:   python tools\import_photos.py
+     (it crops to a 3:4 portrait shape, shrinks big photos to 750x1000 and compresses them)
+  3. Restart the website (Ctrl+C, then python app.py) and open the Products page.
+  Check progress any time with:  python tools\import_photos.py --check
+  (First time only:  pip install Pillow   - needed by the photo tool, not by the website.)
+
+Photo quality tips
+  - Portrait (taller than wide, 3:4) photos work best; at least 750 px wide for a sharp result.
+  - One product clearly in the centre, plain light background, soft natural daylight.
+  - Keep the same style for all 18 photos (same kind of background and light).
+
+Where to get genuine photographs
+  - Best: photograph the real products yourself with a phone near a window.
+  - Free libraries with licences that allow website use: Pexels, Unsplash, Pixabay,
+    Wikimedia Commons. Read the licence on each photo. Some (for example CC BY) need
+    credit - write it in static/img/products/CREDITS.txt. Do not copy photos from
+    shopping sites or brand websites without permission.
+  - Choose a photo that really shows THAT product (a bottle of oil for an oil, etc.).
+
+No. File name (slug)                          Product / what to photograph
+------------------------------------------------------------
+1   tender-coconut.jpg                        Tender Coconut
+                                              -> 2-3 green tender coconuts with the top trimmed, one cut open showing water; clean light background.
+2   mature-coconut.jpg                        Mature Coconut
+                                              -> 2-3 brown husked coconuts, one split in half showing the white kernel; wooden or cream surface.
+3   edible-copra-dry-coconut-half.jpg         Edible Copra (Dry Coconut Half)
+                                              -> Several dried coconut halves (copra cups) on a neutral surface, kernel side visible.
+4   milling-copra.jpg                         Milling Copra
+                                              -> A heap of broken dried copra pieces in a jute sack or tray; show the texture clearly.
+5   coconut-oil-edible.jpg                    Coconut Oil (Edible)
+                                              -> A clear bottle or steel can of edible coconut oil with a coconut half beside it.
+6   virgin-coconut-oil.jpg                    Virgin Coconut Oil
+                                              -> A glass jar or bottle of clear virgin coconut oil (about 500 ml) with fresh coconut pieces.
+7   coconut-oil-hair-and-skin.jpg             Coconut Oil (Hair and Skin)
+                                              -> A small 200 ml bottle of coconut oil with a comb or a few flowers; soft natural light.
+8   desiccated-coconut-powder.jpg             Desiccated Coconut Powder
+                                              -> A bowl of fine white desiccated coconut with a scoop; macro detail of the texture.
+9   coconut-chips.jpg                         Coconut Chips
+                                              -> Toasted coconut chips in a bowl, a few scattered on the table.
+10  coconut-milk.jpg                          Coconut Milk
+                                              -> A glass of white coconut milk with a coconut half, or a carton/can of 400 ml coconut milk.
+11  coconut-jaggery-neera-jaggery.jpg         Coconut Jaggery (Neera Jaggery)
+                                              -> Brown jaggery blocks or discs (coconut/neera jaggery) on a cloth or banana leaf.
+12  coconut-palm-sugar.jpg                    Coconut Palm Sugar
+                                              -> A bowl of granulated brown coconut palm sugar with a spoon.
+13  coir-fibre.jpg                            Coir Fibre
+                                              -> A bundle of brown coir fibre with a coconut husk beside it.
+14  coir-pith-cocopeat-block.jpg              Coir Pith / Cocopeat Block
+                                              -> A compressed cocopeat block, with some loose, expanded cocopeat beside it.
+15  coir-doormat.jpg                          Coir Doormat
+                                              -> A coir doormat photographed on a clean floor, slightly from above.
+16  coconut-shell-charcoal.jpg                Coconut Shell Charcoal
+                                              -> Black coconut shell charcoal pieces in a heap or a bowl.
+17  coconut-shell-bowl-handicraft.jpg         Coconut Shell Bowl (Handicraft)
+                                              -> A polished coconut shell bowl, maybe with a wooden spoon.
+18  coconut-leaf-broom.jpg                    Coconut Leaf Broom
+                                              -> A coconut-leaf (ekel) broom leaning on a plain wall or lying on a clean surface.
+
+Not in the shop yet: coconut flour. It is not one of your 18 products, so no photo slot exists for it.
+
+CURRENT STATUS (from the 18 image tiles you supplied)
+------------------------------------------------------------
+Photos installed (15):
+  tender-coconut, mature-coconut*, coconut-oil-edible, virgin-coconut-oil, coconut-oil-hair-and-skin,
+  desiccated-coconut-powder, coconut-chips, coconut-milk, coconut-jaggery-neera-jaggery,
+  coconut-palm-sugar, coir-fibre, coir-pith-cocopeat-block, coir-doormat,
+  coconut-shell-bowl-handicraft, coconut-leaf-broom
+
+Still showing "photo coming soon" (3) - these products had no matching tile:
+  edible-copra-dry-coconut-half   (Edible Copra)
+  milling-copra                   (Milling Copra)
+  coconut-shell-charcoal          (Coconut Shell Charcoal)
+
+* mature-coconut uses your tile 16_coconut_cream_visual.jpg, which is captioned "Mature Coconut"
+  but shows coconut cream in a bowl. Replace it with a photo of a brown husked coconut when you can.
+
+Tiles supplied but not used (no matching product in the shop):
+  12_coir_mat_roll.jpg, 17_coconut_flakes.jpg, 18_coconut_oil_cooking.jpg
