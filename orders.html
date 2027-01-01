@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Orders | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="section shop-page">
+    <h1>My Orders</h1>
+    {% if orders %}
+    <div class="table-scroll">
+    <table class="shop-table">
+        <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for o in orders %}<tr><td><a href="{{ url_for('order_done', order_no=o.order_no) }}">{{ o.order_no }}</a></td><td>{{ o.created_at }}</td><td>₹{{ o.total }}</td><td>{{ o.status }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}<p class="no-results">No orders from this browser yet.</p>{% endif %}
+
+    <h3>Find an order</h3>
+    {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+    <form method="post" class="shop-form">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Order number<input type="text" name="order_no" required maxlength="20"></label>
+        <label>Phone number used in the order<input type="tel" name="phone" required maxlength="10"></label>
+        <button type="submit" class="primary-btn">Find order</button>
+    </form>
+</section>
+{% endblock %}

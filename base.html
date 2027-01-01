@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kalpavriksha | Smart Coconut Agriculture{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- NAVIGATION BAR (shared by every page) -->
+<header class="navbar">
+    <a href="{{ url_for('home') }}" class="brand">
+        <span class="brand-icon">🌴</span>
+        <span>Kalpavriksha<small>SMART AGRICULTURE</small></span>
+    </a>
+
+    <nav>
+        <a href="{{ url_for('home') }}" class="{{ 'active' if request.endpoint == 'home' }}">Home</a>
+        <a href="{{ url_for('knowledge') }}" class="{{ 'active' if request.endpoint in ('knowledge', 'knowledge_article') }}">Knowledge</a>
+        <a href="{{ url_for('cultivation') }}" class="{{ 'active' if request.endpoint in ('cultivation', 'cultivation_article') }}">Cultivation</a>
+        <a href="{{ url_for('farm_tools') }}" class="{{ 'active' if request.endpoint in ('farm_tools', 'tool_planting', 'tool_fertiliser', 'tool_water', 'tool_income') }}">Farm Tools</a>
+        <a href="{{ url_for('products') }}" class="{{ 'active' if request.endpoint in ('products', 'product_detail') }}">Products</a>
+        <a href="{{ url_for('prices') }}" class="{{ 'active' if request.endpoint == 'prices' }}">Market Prices</a>
+        <a href="{{ url_for('cart') }}" class="{{ 'active' if request.endpoint in ('cart', 'checkout', 'payment', 'order_done', 'orders') }}">🛒 Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+    </nav>
+
+    <a href="{{ url_for('kalpa_ai') }}" class="nav-button">Explore Kalpa AI ↗</a>
+</header>
+
+<main>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-area">
+{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER (shared by every page) -->
+<footer>
+    <div class="footer-brand">🌴 Kalpavriksha</div>
+    <p>AI-Integrated Coconut Farming Platform</p>
+    <nav>
+        <a href="{{ url_for('knowledge') }}">Knowledge</a>
+        <a href="{{ url_for('cultivation') }}">Cultivation</a>
+        <a href="{{ url_for('farm_tools') }}">Farm Tools</a>
+        <a href="{{ url_for('products') }}">Products</a>
+        <a href="{{ url_for('prices') }}">Market Prices</a>
+    </nav>
+    <p class="copyright">© 2026 Kalpavriksha | Growing a Smarter Future</p>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

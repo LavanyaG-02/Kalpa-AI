@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_no }} | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="section shop-page">
+    <h1>Order {{ order.order_no }}</h1>
+    <p class="status-pill">{{ order.status }}</p>
+    {% if order.status == 'Awaiting payment' %}
+    <p><a href="{{ url_for('payment', order_no=order.order_no) }}" class="primary-btn">Go to payment</a></p>
+    {% else %}<p class="demo-note">Thank you! This is a demo order for a college project. Nothing will be delivered and nothing was charged.</p>{% endif %}
+    <div class="table-scroll">
+    <table class="shop-table">
+        <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for i in items %}<tr><td>{{ i.name }}</td><td>₹{{ i.price }} / {{ i.unit }}</td><td>{{ i.quantity }}</td><td>₹{{ i.price * i.quantity }}</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p class="cart-total">Total: <strong>₹{{ order.total }}</strong></p>
+    <p><strong>Deliver to:</strong> {{ order.customer_name }}, {{ order.address }} - {{ order.pincode }}<br>
+    <strong>Phone:</strong> {{ order.phone }}<br>
+    <strong>Payment:</strong> {{ order.payment_method or 'Not paid yet' }}<br>
+    <strong>Placed on:</strong> {{ order.created_at }}</p>
+    <p><a href="{{ url_for('products') }}" class="primary-btn">Continue shopping</a></p>
+</section>
+{% endblock %}

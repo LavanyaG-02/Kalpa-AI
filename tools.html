@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Farm Tools | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="tools-hero">
+    <div class="tools-hero-icon">🧮</div>
+    <h1>Farm Tools</h1>
+    <p>Four simple calculators that turn the Cultivation Guide into numbers for your own garden.</p>
+</section>
+
+<section class="tools-wrap">
+    <div class="tools-grid">
+        {% for t in tools %}
+        <a class="tools-card" href="{{ url_for(t.endpoint) }}">
+            <span class="tools-card-icon">{{ t.icon }}</span>
+            <h2>{{ t.title }}</h2>
+            <p>{{ t.text }}</p>
+            <span class="tools-card-link">Open tool →</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div class="tool-card tools-how">
+        <h2>How these tools work</h2>
+        <ul>
+            <li><strong>You type your numbers</strong> (palms, area, month, costs) and press Calculate.</li>
+            <li><strong>The numbers behind each tool come from the Cultivation Guide</strong>, which cites TNAU and ICAR-CPCRI. Nothing is invented.</li>
+            <li><strong>Every result shows the formula and the source</strong>, so you can check it or explain it.</li>
+            <li><strong>Nothing is stored.</strong> Your numbers stay in the page address and are not saved on the server.</li>
+        </ul>
+    </div>
+    <p class="tools-disclaimer">Results are estimates. Confirm doses and water schedules with a soil test and your local Krishi Vigyan Kendra (KVK).</p>
+</section>
+{% endblock %}

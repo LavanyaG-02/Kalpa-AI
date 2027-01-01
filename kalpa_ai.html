@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.title }} | Kalpavriksha{% endblock %}
+
+{% block content %}
+<section class="kai-page" lang="{{ ui.html_lang }}">
+    <div class="kai-hero">
+        <div class="kai-badge">🤖 KALPA AI</div>
+        <h1>{{ ui.title }}</h1>
+        <p>{{ ui.subtitle }}</p>
+
+        <div class="kai-langs" aria-label="{{ ui.language }}">
+            <span>{{ ui.language }}:</span>
+            {% for code, text in languages.items() %}
+            <a href="{{ url_for('kalpa_ai', lang=code, q=question or None) }}" lang="{{ text.html_lang }}"
+               class="{{ 'active' if code == language }}">{{ text.name }}</a>
+            {% endfor %}
+        </div>
+
+        <form class="kai-form" method="get" action="{{ url_for('kalpa_ai') }}">
+            <input type="hidden" name="lang" value="{{ language }}">
+            <input type="text" name="q" value="{{ question }}" maxlength="300" required
+                   placeholder="{{ ui.placeholder }}" aria-label="{{ ui.placeholder }}" autofocus>
+            <button type="submit">{{ ui.button }}</button>
+        </form>
+    </div>
+
+    <div class="kai-body">
+        {% if status == 'ok' %}
+        <h2 class="kai-results-title">{{ ui.results_title }}</h2>
+        <div class="kai-results">
+            {% for item in results %}
+            <article class="kai-card">
+                <div class="kai-card-top">
+                    <span class="kai-section" lang="en">{{ item.section }} · {{ item.article }}</span>
+                    <span class="kai-match {{ 'strong' if item.strong else 'fair' }}">{{ ui.strong if item.strong else ui.fair }}</span>
+                </div>
+                <h3 lang="en">{{ item.heading }}</h3>
+                <p class="kai-text" lang="en">{{ item.short }}</p>
+                <a class="kai-open" href="{{ url_for(item.endpoint, slug=item.slug) }}#{{ item.anchor }}">{{ ui.open }} →</a>
+            </article>
+            {% endfor %}
+        </div>
+        {% elif status == 'unknown' %}
+        <div class="kai-none">
+            <h2>{{ ui.none_title }}</h2>
+            <p>{{ ui.none_text }}</p>
+            <div class="kai-browse">
+                <a href="{{ url_for('knowledge') }}">{{ ui.browse_knowledge }}</a>
+                <a href="{{ url_for('cultivation') }}">{{ ui.browse_cultivation }}</a>
+            </div>
+        </div>
+        {% else %}
+        <p class="kai-empty">{{ ui.empty }}</p>
+        {% endif %}
+
+        <div class="kai-examples">
+            <strong>{{ ui.examples }}</strong>
+            {% for example in ui.examples_list %}
+            <a href="{{ url_for('kalpa_ai', lang=language, q=example) }}">{{ example }}</a>
+            {% endfor %}
+        </div>
+
+        <p class="kai-note">{{ ui.note }}</p>
+    </div>
+</section>
+{% endblock %}

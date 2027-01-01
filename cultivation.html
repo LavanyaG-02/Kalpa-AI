@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Coconut Cultivation Guide | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="knowledge-hero cultivation-hero">
+    <p class="knowledge-label">PLAN • PLANT • PROTECT • HARVEST</p>
+    <h1>Coconut Cultivation Guide</h1>
+    <p>Eight practical chapters covering the coconut farming journey, from choosing land to harvesting.</p>
+    <input type="search" id="articleSearch" placeholder="Search cultivation chapters..." oninput="filterArticles()">
+</section>
+<section class="section">
+    <div class="section-heading">
+        <span class="section-tag">8 PRACTICAL CHAPTERS</span>
+        <h2>Build a Healthy Coconut Garden</h2>
+        <p>Open a chapter for detailed guidance, checklists and references.</p>
+    </div>
+    <div class="module-grid article-card-grid" id="articleGrid">
+    {% for article in articles %}
+        <a class="module-card cultivation-card" href="{{ url_for('cultivation_article', slug=article.slug) }}">
+            <span class="chapter-number">{{ article.number }}</span>
+            <div class="module-icon">{{ article.icon }}</div>
+            <h3>{{ article.title }}</h3>
+            <p>{{ article.card_text }}</p>
+            <span class="module-link">Read chapter →</span>
+        </a>
+    {% endfor %}
+    </div>
+    <p id="noResults" class="no-results" hidden>No matching chapters found. Try another keyword.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+function filterArticles() {
+    const query = document.getElementById("articleSearch").value.toLowerCase().trim();
+    const cards = document.querySelectorAll(".article-card-grid > *");
+    let visible = 0;
+    cards.forEach(card => {
+        const match = card.innerText.toLowerCase().includes(query);
+        card.hidden = !match;
+        if (match) visible++;
+    });
+    document.getElementById("noResults").hidden = visible !== 0;
+}
+</script>
+{% endblock %}

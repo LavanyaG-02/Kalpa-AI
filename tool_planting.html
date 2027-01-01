@@ -1,0 +1,94 @@
+{% extends "tool_base.html" %}
+{% block tool_body %}
+<div class="tool-tabs">
+    <a href="{{ url_for('tool_planting', mode='area') }}" class="{{ 'active' if mode == 'area' }}">By land area (quick estimate)</a>
+    <a href="{{ url_for('tool_planting', mode='plot') }}" class="{{ 'active' if mode == 'plot' }}">By plot length and width (exact layout)</a>
+</div>
+
+<form class="tool-card" method="get" action="{{ url_for('tool_planting') }}">
+    <input type="hidden" name="calc" value="1">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <div class="tool-fields">
+        {% if mode == 'area' %}
+        <label>Land area
+            <input type="text" inputmode="decimal" name="area" value="{{ form.get('area', '') }}" placeholder="e.g. 2" required>
+        </label>
+        <label>Unit
+            <select name="unit">
+                {% for key, (name, _) in area_units.items() %}
+                <option value="{{ key }}" {{ 'selected' if form.get('unit', 'acre') == key }}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        {% else %}
+        <label>Plot length (metres)
+            <input type="text" inputmode="decimal" name="length" value="{{ form.get('length', '') }}" placeholder="e.g. 120" required>
+        </label>
+        <label>Plot width (metres)
+            <input type="text" inputmode="decimal" name="width" value="{{ form.get('width', '') }}" placeholder="e.g. 80" required>
+        </label>
+        <label>Margin left at the boundary (metres)
+            <input type="text" inputmode="decimal" name="margin" value="{{ form.get('margin', '3') }}">
+            <small>The Land Preparation chapter says to leave a margin of a few metres.</small>
+        </label>
+        {% endif %}
+        <label>Spacing between palms (metres)
+            <input type="text" inputmode="decimal" name="spacing" value="{{ form.get('spacing', '7.5') }}" required>
+            <small>TNAU recommends 7.5 m (25 ft) in a square system.</small>
+        </label>
+        <label>Extra seedlings for gap filling (%) <em>optional</em>
+            <input type="text" inputmode="decimal" name="extra" value="{{ form.get('extra', '0') }}">
+        </label>
+    </div>
+    <div class="tool-actions">
+        <button type="submit" class="tool-btn">Calculate</button>
+        <a href="{{ url_for('tool_planting', mode=mode) }}" class="tool-reset">Reset</a>
+    </div>
+</form>
+
+{% if error %}<div class="tool-error" role="alert">{{ error }}</div>{% endif %}
+
+{% if result %}
+<div class="tool-card tool-result">
+    <h2>Result</h2>
+    <div class="tool-big">
+        <span>{{ result.palms|indian }}</span> palms
+        {% if result.mode == 'plot' %}<small>({{ result.rows }} rows x {{ result.columns }} palms in each row)</small>{% endif %}
+    </div>
+    <div class="tool-stats">
+        <div><b>{{ result.seedlings|indian }}</b><span>seedlings to order{% if result.extra_percent %} (incl. {{ result.extra_percent|indian(1) }}% extra){% endif %}</span></div>
+        <div><b>{{ result.palms|indian }}</b><span>planting pits to dig</span></div>
+        <div><b>{{ result.area_acre|indian(2) }}</b><span>acres ({{ result.area_hectare|indian(2) }} hectares)</span></div>
+        {% if result.mode == 'area' %}
+        <div><b>{{ result.per_acre|indian }} / {{ result.per_hectare|indian }}</b><span>palms per acre / per hectare</span></div>
+        {% else %}
+        <div><b>{{ result.per_hectare|indian }}</b><span>palms per hectare in this layout</span></div>
+        {% endif %}
+    </div>
+
+    <h3>Material for the planting pits</h3>
+    <p>TNAU pit: 3 ft x 3 ft x 3 ft, filled to 2 ft with <strong>equal parts</strong> of farmyard manure, red earth and sand (chapters 02 and 04).</p>
+    <div class="table-scroll"><table class="tool-table">
+        <tr><th>Item</th><th>Per pit</th><th>For {{ result.palms|indian }} pits</th></tr>
+        <tr><td>Soil dug out of the pits</td><td>{{ result.materials.per_pit_dug_m3|indian(2) }} m³</td><td>{{ result.materials.dug_m3|indian(1) }} m³</td></tr>
+        <tr><td>Farmyard manure (1 part)</td><td>{{ result.materials.per_pit_part_m3|indian(2) }} m³</td><td>{{ result.materials.each_part_m3|indian(1) }} m³</td></tr>
+        <tr><td>Red earth (1 part)</td><td>{{ result.materials.per_pit_part_m3|indian(2) }} m³</td><td>{{ result.materials.each_part_m3|indian(1) }} m³</td></tr>
+        <tr><td>Sand (1 part)</td><td>{{ result.materials.per_pit_part_m3|indian(2) }} m³</td><td>{{ result.materials.each_part_m3|indian(1) }} m³</td></tr>
+    </table></div>
+    <p class="tool-small">Use well-rotted manure only. The Land Preparation chapter warns that fresh manure can burn the roots.</p>
+
+    <div class="tool-how">
+        <strong>How this was calculated</strong>
+        {% if result.mode == 'area' %}
+        <p>Area one palm needs = spacing x spacing = {{ result.spacing|indian(2) }} x {{ result.spacing|indian(2) }} = {{ result.per_palm_m2|indian(2) }} m².
+        Palms = land area ({{ result.area_m2|indian }} m²) / {{ result.per_palm_m2|indian(2) }} m², rounded down = <strong>{{ result.palms|indian }}</strong>.</p>
+        {% if result.is_tnau_spacing %}<p>The Planting Method chapter quotes about 175 palms per hectare and about 70 per acre (TNAU). This estimate is slightly higher because it does not leave any margin at the boundary. Use the exact-layout tab to include a margin.</p>{% endif %}
+        {% else %}
+        <p>Usable length = {{ result.length|indian(1) }} - 2 x {{ result.margin|indian(1) }} m margin; palms in a row = rounded-down (usable length / spacing) + 1 = {{ result.columns }}.
+        Rows are worked out the same way from the width = {{ result.rows }}. Palms = rows x palms in a row = <strong>{{ result.palms|indian }}</strong>.</p>
+        {% endif %}
+        <p>Pit volumes: 3 ft = 0.9144 m, so a pit holds 0.76 m³; filled to 2 ft it holds 0.51 m³, one third of that for each material.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

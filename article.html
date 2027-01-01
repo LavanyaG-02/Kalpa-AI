@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="article-hero">
+    <div class="article-hero-inner">
+        <a class="article-back" href="{{ section_url }}">← Back to {{ section_title }}</a>
+        <div class="article-kicker">{{ section_title }}{% if article.number %} · CHAPTER {{ article.number }}{% endif %}</div>
+        <div class="article-title-row">
+            <span class="article-icon">{{ article.icon }}</span>
+            <h1>{{ article.title }}</h1>
+        </div>
+        <p>{{ article.tagline }}</p>
+    </div>
+</section>
+<main class="article-layout">
+    <article class="article-content">
+        {% for heading, body in article.parts %}
+        <section class="article-part" id="part-{{ loop.index }}">
+            <h2>{{ heading }}</h2>
+            <div class="article-prose">{{ body|article_body }}</div>
+        </section>
+        {% endfor %}
+        {% if article.sources %}
+        <section class="article-sources">
+            <h2>References and further reading</h2>
+            <p>Sources listed with this topic for verification and further study:</p>
+            <ol>
+            {% for label, url in article.sources %}
+                <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a></li>
+            {% endfor %}
+            </ol>
+        </section>
+        {% endif %}
+        <nav class="article-pagination">
+            {% if previous %}
+            <a href="{{ url_for('knowledge_article' if section == 'knowledge' else 'cultivation_article', slug=previous.slug) }}">← {{ previous.title }}</a>
+            {% else %}<span></span>{% endif %}
+            {% if next_article %}
+            <a class="next-link" href="{{ url_for('knowledge_article' if section == 'knowledge' else 'cultivation_article', slug=next_article.slug) }}">{{ next_article.title }} →</a>
+            {% endif %}
+        </nav>
+    </article>
+    <aside class="article-sidebar">
+        <strong>In this chapter</strong>
+        <ol>
+        {% for heading, body in article.parts %}
+            <li><a href="#part-{{ loop.index }}">{{ heading }}</a></li>
+        {% endfor %}
+        </ol>
+        <a class="sidebar-back" href="{{ section_url }}">View all {{ section_title }} →</a>
+    </aside>
+</main>
+{% endblock %}

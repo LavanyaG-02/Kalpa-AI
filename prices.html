@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Coconut Market Prices | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="knowledge-hero">
+    <p class="knowledge-label">AGMARKNET • DATA.GOV.IN • ₹ PER QUINTAL</p>
+    <h1>Coconut Market Prices</h1>
+    <p>Real mandi prices reported to the Government of India. Karnataka markets are listed first.</p>
+</section>
+
+<section class="section prices-page">
+
+    {# ---------- data source and update box ---------- #}
+    {% if info.has_data and info.is_live %}
+    <div class="price-status live">
+        <strong>● Live data.</strong> Prices were downloaded from the source on <strong>{{ info.last_success }}</strong>.
+        Each row shows the date the market reported its price.
+    </div>
+    {% elif info.has_data %}
+    <div class="price-status stale">
+        <strong>◌ Not live.</strong> Showing the <strong>last saved prices</strong>.
+        {% if info.last_success %}Last successful download: <strong>{{ info.last_success }}</strong>.{% else %}No successful download has happened yet.{% endif %}
+        {% if info.last_attempt and not info.last_attempt_ok %}<br>Latest attempt ({{ info.last_attempt }}): {{ info.last_message }}{% endif %}
+    </div>
+    {% else %}
+    <div class="price-status none">
+        <strong>No verified prices saved yet.</strong>
+        This page shows only prices downloaded from AGMARKNET, so it stays empty until the first download works.
+        {% if not key_present %}<br>Add your free data.gov.in API key (steps in <code>README_MARKET_PRICES.txt</code>) and restart the website. A green refresh button will then appear here.
+        {% elif info.last_attempt and not info.last_attempt_ok %}<br>Latest attempt ({{ info.last_attempt }}): {{ info.last_message }}{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="price-source">
+        <div>
+            <p><strong>Data source:</strong> <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">{{ source_name }}</a></p>
+            <p><strong>Newest price date in saved data:</strong> {{ info.newest_price_date|dmy if info.newest_price_date else 'none yet' }}
+               &nbsp;·&nbsp; <strong>Saved price records:</strong> {{ info.total_records }}
+               &nbsp;·&nbsp; <strong>Unit:</strong> ₹ per quintal (1 quintal = 100 kg)</p>
+        </div>
+        {% if key_present %}
+        <form method="post" action="{{ url_for('prices_refresh') }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="commodity" value="{{ commodity }}">
+            <input type="hidden" name="state" value="{{ state }}">
+            <input type="hidden" name="district" value="{{ district }}">
+            <input type="hidden" name="market" value="{{ market }}">
+            <button type="submit" class="primary-btn">Refresh prices now</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if info.has_data %}
+    {# ---------- filters ---------- #}
+    <form method="get" action="{{ url_for('prices') }}" class="price-filters" id="priceFilters">
+        <label>Commodity
+            <select name="commodity" onchange="this.form.submit()">
+                {% for c in commodities %}<option value="{{ c }}" {{ 'selected' if c == commodity }}>{{ c }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>State
+            <select name="state" onchange="this.form.district.value=''; this.form.market.value=''; this.form.submit()">
+                <option value="" {{ 'selected' if not state }}>All states</option>
+                {% for s in options.states %}<option value="{{ s }}" {{ 'selected' if s == state }}>{{ s }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>District
+            <select name="district" onchange="this.form.market.value=''; this.form.submit()" {{ 'disabled' if not state }}>
+                <option value="">All districts</option>
+                {% for d in options.districts %}<option value="{{ d }}" {{ 'selected' if d == district }}>{{ d }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Market
+            <select name="market" onchange="this.form.submit()" {{ 'disabled' if not state }}>
+                <option value="">All markets</option>
+                {% for m in options.markets %}<option value="{{ m }}" {{ 'selected' if m == market }}>{{ m }}</option>{% endfor %}
+            </select>
+        </label>
+        <noscript><button type="submit" class="primary-btn">Apply</button></noscript>
+        <a href="{{ url_for('prices', state='') }}" class="price-reset">Show all states</a>
+    </form>
+
+    {# ---------- latest prices table ---------- #}
+    <form method="get" action="{{ url_for('prices') }}" class="price-table-form">
+        <input type="hidden" name="commodity" value="{{ commodity }}">
+        <input type="hidden" name="state" value="{{ state }}">
+        <input type="hidden" name="district" value="{{ district }}">
+        <input type="hidden" name="market" value="{{ market }}">
+        <h2>Latest price in each market</h2>
+        <p class="price-note">{{ rows|length }} row{{ '' if rows|length == 1 else 's' }}. Prices are in <strong>₹ per quintal</strong>.
+           Tick two to {{ 6 }} rows and press <em>Compare selected markets</em>.</p>
+        {% if rows %}
+        <div class="table-scroll">
+        <table class="shop-table price-table">
+            <thead><tr>
+                <th>Compare</th><th>State</th><th>District</th><th>Market</th><th>Variety / grade</th>
+                <th class="num">Min ₹</th><th class="num">Max ₹</th><th class="num">Modal ₹</th><th>Price date</th>
+            </tr></thead>
+            <tbody>
+            {% for r in rows %}
+            <tr class="{{ 'ka' if r.state == 'Karnataka' }}">
+                <td><input type="checkbox" name="compare" value="{{ r.id }}" aria-label="Compare {{ r.market }}" {{ 'checked' if r.id in compare_ids }}></td>
+                <td>{{ r.state }}</td>
+                <td>{{ r.district }}</td>
+                <td><strong>{{ r.market }}</strong></td>
+                <td>{{ r.variety or '-' }}{% if r.grade %} / {{ r.grade }}{% endif %}</td>
+                <td class="num">{{ r.min_price|inr }}</td>
+                <td class="num">{{ r.max_price|inr }}</td>
+                <td class="num"><strong>{{ r.modal_price|inr }}</strong></td>
+                <td>{{ r.arrival_date|dmy }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        <p class="price-note"><strong>Modal price</strong> is the price at which most of the produce was sold. Min and max are the lowest and highest prices reported.</p>
+        <button type="submit" class="primary-btn">Compare selected markets</button>
+        {% else %}
+        <p class="no-results">No saved prices for this selection. Try "All districts" or "Show all states".</p>
+        {% endif %}
+    </form>
+
+    {# ---------- comparison ---------- #}
+    {% if compare_note %}<div class="price-status stale">{{ compare_note }}</div>{% endif %}
+    {% if compare_rows %}
+    <div class="price-block" id="compare">
+        <h2>Market comparison</h2>
+        {% if compare_mixed_dates %}<p class="price-note warn">Careful: these prices were reported on different dates (see the Price date column below).</p>{% endif %}
+        {{ compare_chart }}
+        <p class="price-note">Bar = modal price. Orange line = minimum to maximum price. Values in ₹ per quintal.</p>
+        <div class="table-scroll">
+        <table class="shop-table price-table">
+            <thead><tr><th>Market</th><th>District, State</th><th class="num">Min ₹</th><th class="num">Max ₹</th><th class="num">Modal ₹</th><th class="num">Above lowest modal</th><th>Price date</th></tr></thead>
+            <tbody>
+            {% for r in compare_rows|sort(attribute='modal_price', reverse=True) %}
+            <tr>
+                <td><strong>{{ r.market }}</strong>{% if r.variety %}<br><small>{{ r.variety }}{% if r.grade %} / {{ r.grade }}{% endif %}</small>{% endif %}</td>
+                <td>{{ r.district }}, {{ r.state }}</td>
+                <td class="num">{{ r.min_price|inr }}</td><td class="num">{{ r.max_price|inr }}</td>
+                <td class="num"><strong>{{ r.modal_price|inr }}</strong></td>
+                <td class="num">{% if r.modal_price == lowest %}lowest{% else %}+₹{{ (r.modal_price - lowest)|inr }} ({{ ((r.modal_price - lowest) / lowest * 100)|round(1) }}%){% endif %}</td>
+                <td>{{ r.arrival_date|dmy }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {# ---------- trends ---------- #}
+    <div class="price-block" id="trends">
+        <h2>Price changes</h2>
+        <p class="price-note">Average modal price (₹ per quintal) of the markets in your selection: <strong>{{ scope }}</strong>, commodity <strong>{{ commodity }}</strong>.
+           The charts use only the days saved on this website so far, so they grow as new prices are downloaded.</p>
+
+        <h3>Daily (last 30 saved days)</h3>
+        {% if daily_chart %}{{ daily_chart }}{% else %}
+        <p class="no-results">{{ daily_count }} day of saved prices for this selection. At least two different days are needed to draw a daily trend.</p>{% endif %}
+
+        <h3>Monthly average (last 12 saved months)</h3>
+        {% if monthly_chart %}{{ monthly_chart }}{% else %}
+        <p class="no-results">{{ monthly_count }} month of saved prices for this selection. At least two different months are needed to draw a monthly trend.</p>{% endif %}
+    </div>
+    {% endif %}
+
+    <p class="price-note price-disclaimer">
+        Prices are reported by market committees to AGMARKNET and published on
+        <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">data.gov.in</a> (see also
+        <a href="{{ agmarknet_url }}" target="_blank" rel="noopener noreferrer">agmarknet.gov.in</a>).
+        Markets may report late or not every day, and the reported unit and quality can differ between markets.
+        Kalpavriksha does not set, change or estimate any price. Confirm the price with the market before you buy or sell.
+    </p>
+</section>
+{% endblock %}

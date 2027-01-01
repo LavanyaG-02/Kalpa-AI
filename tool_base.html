@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ tool.title }} | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="tools-hero">
+    <a class="tools-back" href="{{ url_for('farm_tools') }}">← All Farm Tools</a>
+    <div class="tools-hero-icon">{{ tool.icon }}</div>
+    <h1>{{ tool.title }}</h1>
+    <p>{{ tool.text }}</p>
+</section>
+
+<section class="tools-wrap">
+    <nav class="tools-chips" aria-label="Farm tools">
+        {% for t in tools %}
+        <a href="{{ url_for(t.endpoint) }}" class="{{ 'active' if t.endpoint == tool.endpoint }}">{{ t.icon }} {{ t.title }}</a>
+        {% endfor %}
+    </nav>
+
+    {% block tool_body %}{% endblock %}
+
+    <div class="tools-related">
+        <strong>Learn more in the Cultivation Guide:</strong>
+        {% for slug, name in tool.chapters %}
+        <a href="{{ url_for('cultivation_article', slug=slug) }}">{{ name }}</a>{% if not loop.last %} · {% endif %}
+        {% endfor %}
+    </div>
+    <p class="tools-disclaimer">These tools only do the arithmetic on figures printed in the Cultivation Guide (TNAU and ICAR-CPCRI) or on numbers you type.
+        They are estimates, not a guarantee. Soil, variety, rainfall and management change what a garden needs, so confirm with a soil test
+        and your local Krishi Vigyan Kendra (KVK) before buying fertiliser or changing irrigation.</p>
+</section>
+{% endblock %}

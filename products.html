@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_product_media.html" import media %}
+{% block title %}Coconut Products | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="knowledge-hero shop-hero">
+    <p class="knowledge-label">SHOP • COCONUT • VALUE ADDED</p>
+    <h1>Coconut Products</h1>
+    <p>Fresh coconuts, oils, copra, food products and coir by-products.</p>
+</section>
+<section class="section shop-products">
+    <p class="demo-note">Demo shop for a college project. Prices are <strong>sample prices</strong>, not market rates, and no real payment is taken.</p>
+
+    <nav class="category-chips" aria-label="Product categories">
+        <a href="{{ url_for('products', q=search or None, sort=sort) }}" class="chip {{ 'active' if not category }}">All products</a>
+        {% for c in categories %}
+        <a href="{{ url_for('products', category=c, q=search or None, sort=sort) }}" class="chip {{ 'active' if c == category }}">{{ c }}</a>
+        {% endfor %}
+    </nav>
+
+    <form method="get" class="shop-filters">
+        <input type="hidden" name="category" value="{{ category }}">
+        <input type="search" name="q" value="{{ search }}" placeholder="Search products..." aria-label="Search products">
+        <select name="sort" aria-label="Sort">
+            <option value="name" {{ 'selected' if sort == 'name' }}>Name A-Z</option>
+            <option value="price_low" {{ 'selected' if sort == 'price_low' }}>Price: low to high</option>
+            <option value="price_high" {{ 'selected' if sort == 'price_high' }}>Price: high to low</option>
+        </select>
+        <button type="submit" class="primary-btn">Apply</button>
+    </form>
+
+    {% if products %}
+    <p class="result-count">Showing {{ products|length }} product{{ '' if products|length == 1 else 's' }}{% if category %} in <strong>{{ category }}</strong>{% endif %}</p>
+    <div class="product-grid">
+    {% for p in products %}
+        <article class="product-card">
+            <a href="{{ url_for('product_detail', product_id=p.id) }}" class="product-media" aria-label="View {{ p.name }}">
+                {{ media(p) }}
+                {% if p.stock <= 0 %}<span class="media-badge sold-out">Out of stock</span>{% endif %}
+            </a>
+            <div class="product-body">
+                <small class="product-cat">{{ p.category }}</small>
+                <h3><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
+                <p class="product-desc">{{ p.short_text }}</p>
+                <div class="product-price">₹{{ p.price }} <span>/ {{ p.unit }}</span> <em>sample price</em></div>
+                {% if p.stock > 0 %}
+                <form method="post" action="{{ url_for('cart_add', product_id=p.id) }}" class="add-form">
+                    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                    <input type="number" name="quantity" value="1" min="1" max="50" aria-label="Quantity">
+                    <button type="submit" class="primary-btn">Add to cart</button>
+                </form>
+                {% else %}<p class="out-of-stock">Out of stock</p>{% endif %}
+            </div>
+        </article>
+    {% endfor %}
+    </div>
+    {% else %}
+    <p class="no-results">No products match your search. Try another keyword or category.</p>
+    {% endif %}
+</section>
+{% endblock %}

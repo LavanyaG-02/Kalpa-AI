@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Checkout | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="section shop-page">
+    <h1>Checkout</h1>
+    <p class="demo-note">DEMO: this is a college project. No real order is delivered and no money is taken.</p>
+    {% if errors %}<div class="flash error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="checkout-grid">
+        <form method="post" class="shop-form">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <label>Full name<input type="text" name="name" value="{{ form.name }}" required maxlength="80"></label>
+            <label>Mobile number (10 digits)<input type="tel" name="phone" value="{{ form.phone }}" required pattern="[6-9][0-9]{9}" maxlength="10"></label>
+            <label>Delivery address<textarea name="address" rows="3" required maxlength="250">{{ form.address }}</textarea></label>
+            <label>PIN code<input type="text" name="pincode" value="{{ form.pincode }}" required pattern="[0-9]{6}" maxlength="6"></label>
+            <button type="submit" class="primary-btn">Place order and go to payment →</button>
+        </form>
+        <aside class="order-summary">
+            <h3>Order summary</h3>
+            <ul>
+            {% for l in lines %}<li>{{ l.product.name }} × {{ l.qty }} <span>₹{{ l.line_total }}</span></li>{% endfor %}
+            </ul>
+            <p class="cart-total">Total: <strong>₹{{ total }}</strong></p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

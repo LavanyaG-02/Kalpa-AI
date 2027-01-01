@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Your Cart | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="section shop-page">
+    <h1>Your Cart</h1>
+    {% if lines %}
+    <form method="post" action="{{ url_for('cart_update') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <div class="table-scroll">
+        <table class="shop-table">
+            <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+            {% for l in lines %}
+            <tr>
+                <td><a href="{{ url_for('product_detail', product_id=l.product.id) }}">{{ l.product.icon }} {{ l.product.name }}</a></td>
+                <td>₹{{ l.product.price }} / {{ l.product.unit }}</td>
+                <td><input type="number" name="qty_{{ l.product.id }}" value="{{ l.qty }}" min="0" max="50" aria-label="Quantity"></td>
+                <td>₹{{ l.line_total }}</td>
+                <td><button type="submit" formaction="{{ url_for('cart_remove', product_id=l.product.id) }}" class="link-btn">Remove</button></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        <p class="cart-total">Total: <strong>₹{{ total }}</strong> <em>(sample prices)</em></p>
+        <div class="cart-actions">
+            <button type="submit" class="secondary-btn">Update cart</button>
+            <a href="{{ url_for('checkout') }}" class="primary-btn">Proceed to checkout →</a>
+        </div>
+    </form>
+    {% else %}
+    <p class="no-results">Your cart is empty.</p>
+    <a href="{{ url_for('products') }}" class="primary-btn">Browse products</a>
+    {% endif %}
+    <p class="orders-link"><a href="{{ url_for('orders') }}">Track an earlier order →</a></p>
+</section>
+{% endblock %}

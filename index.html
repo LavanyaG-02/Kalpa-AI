@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block title %}Kalpavriksha | Smart Coconut Agriculture{% endblock %}
+
+{% block content %}
+<section class="hero" id="home">
+
+    <div class="hero-content">
+        <div class="eyebrow">
+            <span class="pulse"></span>
+            AI POWERED AGRICULTURE PLATFORM
+        </div>
+
+        <h1>
+            Growing a Smarter
+            <span>Coconut Future.</span>
+        </h1>
+
+        <p>
+            Discover the complete world of coconut farming.
+            Access cultivation knowledge, explore coconut
+            products and experience intelligent agricultural
+            assistance with Kalpavriksha.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('knowledge') }}" class="primary-btn">
+                Explore Platform →
+            </a>
+
+            <a href="#about" class="secondary-btn">
+                Discover Our Vision
+            </a>
+        </div>
+
+        <div class="hero-note">
+            <span>🌱</span>
+            Knowledge • Innovation • Sustainability
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="visual-circle">
+            <div class="visual-emoji">🌴</div>
+            <div class="visual-label">
+                <strong>Kalpavriksha</strong>
+                <small>The Tree of Life</small>
+            </div>
+        </div>
+
+        <div class="floating-card top-card">
+            🌿 Smart Cultivation
+        </div>
+
+        <div class="floating-card bottom-card">
+            🤖 AI Farming Assistant
+        </div>
+    </div>
+
+</section>
+
+<!-- STATISTICS -->
+<section class="stats">
+    <div>
+        <strong>360°</strong>
+        <span>Coconut Knowledge</span>
+    </div>
+
+    <div>
+        <strong>AI</strong>
+        <span>Intelligent Assistance</span>
+    </div>
+
+    <div>
+        <strong>6+</strong>
+        <span>Platform Modules</span>
+    </div>
+
+    <div>
+        <strong>1</strong>
+        <span>Unified Platform</span>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+
+    <div class="section-heading">
+        <span class="section-tag">ABOUT OUR PLATFORM</span>
+        <h2>Connecting Agriculture with Technology</h2>
+        <p>
+            One digital destination for coconut farming
+            knowledge, innovation and opportunities.
+        </p>
+    </div>
+
+    <div class="about-content">
+        <div class="about-icon">🌴</div>
+
+        <div>
+            <h3>What is Kalpavriksha?</h3>
+
+            <p>
+                Kalpavriksha is an AI-integrated digital
+                platform designed to bring coconut farming
+                resources together. It provides information
+                about coconut tree parts, cultivation,
+                management, products and agricultural
+                opportunities through a unified interface.
+            </p>
+
+            <p>
+                Our vision is to make agricultural knowledge
+                more accessible through digital technology
+                and intelligent assistance.
+            </p>
+        </div>
+    </div>
+
+</section>
+
+<!-- PLATFORM MODULES -->
+<section class="section modules-section" id="knowledge">
+
+    <div class="section-heading">
+        <span class="section-tag">EXPLORE KALPAVRIKSHA</span>
+        <h2>Everything About Coconut Farming</h2>
+        <p>
+            Explore our integrated agricultural modules.
+        </p>
+    </div>
+    <div class="search-container">
+    <input
+        type="text"
+        id="knowledgeSearch"
+        placeholder="🔍 Search coconut topics..."
+        onkeyup="searchKnowledge()">
+</div>
+
+    <div class="module-grid">
+
+        <a href="{{ url_for('knowledge') }}" class="module-card">
+            <div class="module-icon">🌴</div>
+            <span class="module-number">01 / KNOWLEDGE</span>
+            <h3>Coconut Knowledge</h3>
+            <p>
+                Explore tree anatomy, varieties,
+                benefits and uses of every part.
+            </p>
+            <span class="module-link">Explore →</span>
+        </a>
+
+        <a href="{{ url_for('cultivation') }}" class="module-card">
+            <div class="module-icon">🌱</div>
+            <span class="module-number">02 / FARMING</span>
+            <h3>Cultivation Guide</h3>
+            <p>
+                Learn planting, irrigation, soil
+                management and harvesting methods.
+            </p>
+            <span class="module-link">Explore →</span>
+        </a>
+
+        <a href="{{ url_for('products') }}" class="module-card">
+            <div class="module-icon">🥥</div>
+            <span class="module-number">03 / PRODUCTS</span>
+            <h3>Coconut Products</h3>
+            <p>
+                Discover coconut oil, coir, copra,
+                milk and value-added products.
+            </p>
+            <span class="module-link">Explore →</span>
+        </a>
+
+        <a href="{{ url_for('prices') }}" class="module-card">
+            <div class="module-icon">📊</div>
+            <span class="module-number">04 / MARKET</span>
+            <h3>Market Information</h3>
+            <p>
+                Access coconut price information
+                and market-related insights.
+            </p>
+            <span class="module-link">Explore →</span>
+        </a>
+
+        <a href="{{ url_for('kalpa_ai') }}" class="module-card ai-card">
+            <div class="module-icon">🤖</div>
+            <span class="module-number">05 / ARTIFICIAL INTELLIGENCE</span>
+            <h3>Kalpa AI</h3>
+            <p>
+                An intelligent assistant for
+                coconut farming questions and guidance.
+            </p>
+            <span class="module-link">Meet Kalpa AI →</span>
+        </a>
+
+    </div>
+
+</section>
+
+<!-- CULTIVATION SECTION -->
+<section class="cultivation-banner" id="cultivation">
+    <div>
+        <span class="section-tag">SUSTAINABLE AGRICULTURE</span>
+        <h2>Grow Better. Manage Smarter.</h2>
+        <p>
+            Understand coconut cultivation, crop management
+            and sustainable farming practices.
+        </p>
+        <a href="{{ url_for('cultivation') }}" class="primary-btn">
+            Discover Farming Knowledge →
+        </a>
+    </div>
+
+    <div class="cultivation-emoji">🌱🥥</div>
+</section>
+
+<!-- KALPA AI -->
+<section class="ai-section" id="kalpa-ai">
+
+    <div class="ai-content">
+        <span class="section-tag">ARTIFICIAL INTELLIGENCE</span>
+
+        <h2>Meet <span>Kalpa AI</span></h2>
+
+        <p>
+            Your intelligent coconut farming companion.
+            Get help exploring cultivation techniques,
+            coconut products and agricultural knowledge.
+        </p>
+
+        <div class="language-tags">
+            <span>English</span>
+            <span>ಕನ್ನಡ</span>
+            <span>हिन्दी</span>
+        </div>
+
+        <a href="{{ url_for('kalpa_ai') }}" class="ai-button">
+            Explore AI Assistant →
+        </a>
+
+        <small class="ai-note">
+            AI responses should be verified with reliable
+            agricultural sources.
+        </small>
+    </div>
+
+    <div class="ai-illustration">
+        <div class="ai-orbit">✦</div>
+        <div class="ai-robot">🤖</div>
+        <div class="ai-name">KALPA AI</div>
+        <small>SMART FARMING ASSISTANT</small>
+    </div>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function searchKnowledge() {
+    let input = document.getElementById("knowledgeSearch");
+    let filter = input.value.toLowerCase();
+
+    let cards = document.querySelectorAll(".module-card");
+
+    cards.forEach(function(card) {
+        let text = card.innerText.toLowerCase();
+
+        if (text.includes(filter)) {
+            card.style.display = "flex";
+        } else {
+            card.style.display = "none";
+        }
+    });
+}
+</script>
+{% endblock %}

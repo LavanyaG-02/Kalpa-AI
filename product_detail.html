@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_product_media.html" import media %}
+{% block title %}{{ product.name }} | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="section shop-page shop-products">
+    <a href="{{ url_for('products') }}" class="back-link">← Back to products</a>
+    <div class="detail-grid">
+        <div class="detail-media">
+            {{ media(product, eager=True) }}
+            {% if product.stock <= 0 %}<span class="media-badge sold-out">Out of stock</span>{% endif %}
+        </div>
+        <div class="detail-info">
+            <small class="product-cat">{{ product.category }}</small>
+            <h1>{{ product.name }}</h1>
+            <p class="detail-lead">{{ product.short_text }}</p>
+            <div class="product-price large">₹{{ product.price }} <span>/ {{ product.unit }}</span> <em>sample price</em></div>
+            <p class="stock-line">{% if product.stock > 0 %}<span class="dot"></span>In stock ({{ product.stock }} available){% else %}Out of stock{% endif %}</p>
+            {% if product.stock > 0 %}
+            <form method="post" action="{{ url_for('cart_add', product_id=product.id) }}" class="add-form">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <input type="number" name="quantity" value="1" min="1" max="50" aria-label="Quantity">
+                <button type="submit" class="primary-btn">Add to cart</button>
+            </form>
+            {% endif %}
+            <div class="detail-section">
+                <h3>About this product</h3>
+                <p>{{ product.details }}</p>
+            </div>
+            <div class="detail-section">
+                <h3>Common uses</h3>
+                <p>{{ product.uses }}</p>
+            </div>
+        </div>
+    </div>
+    {% if related %}
+    <h2 class="related-title">More in {{ product.category }}</h2>
+    <div class="product-grid related-grid">
+    {% for p in related %}
+        <article class="product-card">
+            <a href="{{ url_for('product_detail', product_id=p.id) }}" class="product-media" aria-label="View {{ p.name }}">{{ media(p) }}</a>
+            <div class="product-body">
+                <h3><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
+                <div class="product-price">₹{{ p.price }} <span>/ {{ p.unit }}</span></div>
+            </div>
+        </article>
+    {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

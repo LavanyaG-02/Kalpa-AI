@@ -1,0 +1,75 @@
+{% extends "tool_base.html" %}
+{% block tool_body %}
+<form class="tool-card" method="get" action="{{ url_for('tool_water') }}">
+    <input type="hidden" name="calc" value="1">
+    <div class="tool-fields">
+        <label>Number of palms
+            <input type="text" inputmode="numeric" name="palms" value="{{ form.get('palms', '') }}" placeholder="e.g. 100" required>
+        </label>
+        <label>Month
+            <select name="month">
+                {% set chosen = form.get('month', default_month|string)|int %}
+                {% for name in months %}<option value="{{ loop.index }}" {{ 'selected' if chosen == loop.index }}>{{ name }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>TNAU region
+            <select name="region">
+                {% for key, name in regions.items() %}<option value="{{ key }}" {{ 'selected' if form.get('region', 'western') == key }}>{{ name }}</option>{% endfor %}
+            </select>
+            <small>TNAU's regions are those of Tamil Nadu. Ask your KVK which schedule suits your district.</small>
+        </label>
+        <label>Water availability (for TNAU drip)
+            <select name="availability">
+                {% for key, name in availability.items() %}<option value="{{ key }}" {{ 'selected' if form.get('availability', 'normal') == key }}>{{ name }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Pump or source flow (litres per hour) <em>optional</em>
+            <input type="text" inputmode="decimal" name="flow" value="{{ form.get('flow', '') }}" placeholder="e.g. 3000">
+            <small>Shows how many hours of pumping are needed each day.</small>
+        </label>
+    </div>
+    <div class="tool-actions">
+        <button type="submit" class="tool-btn">Calculate</button>
+        <a href="{{ url_for('tool_water') }}" class="tool-reset">Reset</a>
+    </div>
+</form>
+
+{% if error %}<div class="tool-error" role="alert">{{ error }}</div>{% endif %}
+
+{% if result %}
+<div class="tool-card tool-result">
+    <h2>Water for {{ result.palms|indian }} adult palm{{ '' if result.palms == 1 else 's' }} in {{ result.month_name }}</h2>
+    <p class="tool-small">{{ result.region_label }} · {{ result.availability_label }} · {{ result.days }} days</p>
+
+    <div class="table-scroll"><table class="tool-table tool-water">
+        <tr>
+            <th>Method</th><th>Litres per palm per day</th><th>Whole garden per day (litres)</th>
+            <th>Whole garden for {{ result.month_name }} (kilolitres)</th>{% if result.flow_lph %}<th>Pumping hours per day</th>{% endif %}
+        </tr>
+        {% for row in result.rows %}
+        <tr>
+            <td><strong>{{ row.name }}</strong><br><small>{{ row.note }}</small></td>
+            <td>{{ row.per_palm_day_low|indian(1) }}{% if row.per_palm_day_high != row.per_palm_day_low %} to {{ row.per_palm_day_high|indian(1) }}{% endif %}</td>
+            <td>{{ row.garden_day_low|indian }}{% if row.garden_day_high != row.garden_day_low %} to {{ row.garden_day_high|indian }}{% endif %}</td>
+            <td>{{ (row.garden_month_low / 1000)|indian(1) }}{% if row.garden_month_high != row.garden_month_low %} to {{ (row.garden_month_high / 1000)|indian(1) }}{% endif %}</td>
+            {% if result.flow_lph %}<td>{{ row.hours_low|indian(1) }}{% if row.hours_high != row.hours_low %} to {{ row.hours_high|indian(1) }}{% endif %}</td>{% endif %}
+        </tr>
+        {% endfor %}
+    </table></div>
+    <p class="tool-small">1 kilolitre = 1,000 litres = 1 cubic metre. For basin irrigation you irrigate every {{ result.interval }} days
+        (about {{ result.basin_events|indian(1) }} times in {{ result.month_name }}) with 410 litres per palm each time.</p>
+
+    <div class="callout-box">
+        <strong>Young palms</strong> (the Irrigation chapter gives frequency, not litres): newly planted seedlings with drip, every second day;
+        young palms from the 2nd year until maturity with drip, twice a week; nursery seedlings every three days. Never let a seedling dry out in its first dry season.
+    </div>
+
+    <div class="tool-how">
+        <strong>How this was calculated</strong>
+        <p>Basin: 410 litres / {{ result.interval }} days = {{ (410 / result.interval)|indian(1) }} litres per palm per day, with TNAU's extra 30-40% for channel losses. Drip (TNAU): the litres per palm per day in the TNAU table for this region, month and availability.
+           Drip (ICAR-CPCRI): 32-40 litres per palm per day. Whole garden = litres per palm x palms; for the month x {{ result.days }} days; hours = litres per day / pump flow.</p>
+        <p><strong>Source:</strong> Cultivation Guide, chapter 05 (<a href="{{ url_for('cultivation_article', slug='irrigation') }}">Irrigation Management</a>), which cites TNAU and ICAR-CPCRI. The two institutes give different figures because of different soils and assumptions, so use this to see the scale of water needs and ask your KVK which schedule suits you.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "tool_base.html" %}
+{% block tool_body %}
+<div class="tool-tabs">
+    {% for key, name in plans.items() %}
+    <a href="{{ url_for('tool_fertiliser', plan=key) }}" class="{{ 'active' if plan == key }}">{{ name.split(':')[0] }}</a>
+    {% endfor %}
+</div>
+<p class="tool-small tool-plan-desc">{{ plans[plan] }}</p>
+
+<form class="tool-card" method="get" action="{{ url_for('tool_fertiliser') }}">
+    <input type="hidden" name="calc" value="1">
+    <input type="hidden" name="plan" value="{{ plan }}">
+    <div class="tool-fields">
+        <label>Number of palms
+            <input type="text" inputmode="numeric" name="palms" value="{{ form.get('palms', '') }}" placeholder="e.g. 100" required>
+        </label>
+        {% if plan == 'tnau' %}
+        <label>Age of palm
+            <select name="stage_tnau">
+                {% for key, row in tnau.items() %}<option value="{{ key }}" {{ 'selected' if form.get('stage_tnau', 'y5') == key }}>{{ row[0] }}</option>{% endfor %}
+            </select>
+        </label>
+        {% elif plan == 'kerala' %}
+        <label>Situation
+            <select name="stage_kerala">
+                {% for key, row in kerala.items() %}<option value="{{ key }}" {{ 'selected' if form.get('stage_kerala', 'k5') == key }}>{{ row[0] }}</option>{% endfor %}
+            </select>
+        </label>
+        {% else %}
+        <div class="tool-fixed">Palm age: <strong>4th year</strong> (the age for which the Karnataka doses are given in chapter 06)</div>
+        {% endif %}
+    </div>
+    <details class="tool-details" {{ 'open' if form.get('g_urea') or form.get('g_ssp') or form.get('g_mop') }}>
+        <summary>Fertiliser grade printed on your bag (optional)</summary>
+        <div class="tool-fields">
+            <label>Urea (% N)<input type="text" inputmode="decimal" name="g_urea" value="{{ form.get('g_urea', defaults.urea|int) }}"></label>
+            <label>Super phosphate (% P₂O₅)<input type="text" inputmode="decimal" name="g_ssp" value="{{ form.get('g_ssp', defaults.ssp|int) }}"></label>
+            <label>Muriate of potash (% K₂O)<input type="text" inputmode="decimal" name="g_mop" value="{{ form.get('g_mop', defaults.mop|int) }}"></label>
+        </div>
+        <small>Defaults are the typical grades used in the chapter's worked example. Check the bag, because the grade can differ.</small>
+    </details>
+    <div class="tool-actions">
+        <button type="submit" class="tool-btn">Calculate</button>
+        <a href="{{ url_for('tool_fertiliser', plan=plan) }}" class="tool-reset">Reset</a>
+    </div>
+</form>
+
+{% if error %}<div class="tool-error" role="alert">{{ error }}</div>{% endif %}
+
+{% if result %}
+<div class="tool-card tool-result">
+    <h2>Result for {{ result.palms|indian }} palm{{ '' if result.palms == 1 else 's' }}: {{ result.stage_label }}</h2>
+
+    {% if result.nutrients %}
+    <div class="tool-stats">
+        <div><b>{{ result.nutrients.N|indian }} g</b><span>nitrogen (N) per palm per year</span></div>
+        <div><b>{{ result.nutrients.P2O5|indian }} g</b><span>phosphorus (P₂O₅) per palm per year</span></div>
+        <div><b>{{ result.nutrients.K2O|indian }} g</b><span>potash (K₂O) per palm per year</span></div>
+    </div>
+    {% endif %}
+
+    <h3>{{ 'Shopping list for the year' if result.sections|length > 1 else 'Fertiliser needed' }}</h3>
+    <div class="table-scroll"><table class="tool-table">
+        <tr><th>Fertiliser</th><th>Grade</th><th>Per palm (g)</th><th>For all {{ result.palms|indian }} palms (kg)</th></tr>
+        {% for row in result.year_rows %}
+        <tr><td>{{ row.name }}</td><td>{{ row.grade|indian(0) }}%</td><td>{{ row.per_palm_g|indian }}</td><td><strong>{{ row.total_kg|indian(1) }}</strong></td></tr>
+        {% endfor %}
+        {% if result.organic %}
+        <tr><td>{{ result.organic.label }}</td><td>-</td><td>{{ (result.organic.per_palm_kg * 1000)|indian }}</td><td><strong>{{ result.organic.total_kg|indian(0) }}</strong></td></tr>
+        {% endif %}
+    </table></div>
+
+    {% if result.sections|length > 1 %}
+    <h3>Split of the doses</h3>
+    <div class="tool-split">
+        {% for section in result.sections %}
+        <div>
+            <h4>{{ section.title }}</h4>
+            <p class="tool-small">N {{ section.nutrients.N }} g · P₂O₅ {{ section.nutrients.P2O5 }} g · K₂O {{ section.nutrients.K2O }} g per palm</p>
+            <div class="table-scroll"><table class="tool-table">
+                <tr><th>Fertiliser</th><th>Per palm (g)</th><th>All palms (kg)</th></tr>
+                {% for row in section.rows %}<tr><td>{{ row.name }}</td><td>{{ row.per_palm_g|indian }}</td><td>{{ row.total_kg|indian(1) }}</td></tr>{% endfor %}
+            </table></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="tool-how">
+        <strong>How this was calculated</strong>
+        <p>{{ result.formula }}</p>
+        <p><strong>Source:</strong> {{ result.source }}</p>
+        <p>Where the chapter splits the dose, apply it as described in "How and when to apply" in the <a href="{{ url_for('cultivation_article', slug='fertilizer') }}">Fertilizer Management</a> chapter. Fertiliser is applied in the palm basin, and the doses differ between states, so use your soil-test result and KVK advice to choose.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{# The product photo, or a clean "photo coming soon" panel when no photo file exists yet. #}
+{% macro media(p, eager=False) %}
+{% set photo = product_photo(p.name) %}
+{% if photo %}
+<img src="{{ photo }}" alt="{{ p.name }}" width="250" height="334" {% if not eager %}loading="lazy"{% endif %} decoding="async">
+{% else %}
+<div class="pp-placeholder" role="img" aria-label="Photo of {{ p.name }} coming soon">
+    <span>{{ p.category }}</span>
+    <small>Product photo coming soon</small>
+</div>
+{% endif %}
+{% endmacro %}

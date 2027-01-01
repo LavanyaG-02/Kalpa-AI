@@ -1,0 +1,74 @@
+{% extends "tool_base.html" %}
+{% block tool_body %}
+<form class="tool-card" method="get" action="{{ url_for('tool_income') }}">
+    <input type="hidden" name="calc" value="1">
+    <div class="tool-fields">
+        <label>Number of bearing palms
+            <input type="text" inputmode="numeric" name="palms" value="{{ form.get('palms', '') }}" placeholder="e.g. 100" required>
+        </label>
+        <label>Nuts per palm per year
+            <input type="text" inputmode="decimal" name="nuts" value="{{ form.get('nuts', '') }}" placeholder="from your own harvest records" required>
+        </label>
+        <label>Selling price per nut (₹)
+            <input type="text" inputmode="decimal" name="price" value="{{ form.get('price', '') }}" placeholder="e.g. 15" required>
+        </label>
+    </div>
+    <h3 class="tool-subhead">Yearly costs (₹) <em>optional</em></h3>
+    <div class="tool-fields">
+        {% for key, label in cost_fields %}
+        <label>{{ label }}
+            <input type="text" inputmode="decimal" name="{{ key }}" value="{{ form.get(key, '') }}" placeholder="0">
+        </label>
+        {% endfor %}
+    </div>
+    <div class="tool-actions">
+        <button type="submit" class="tool-btn">Calculate</button>
+        <a href="{{ url_for('tool_income') }}" class="tool-reset">Reset</a>
+    </div>
+</form>
+
+{% if error %}<div class="tool-error" role="alert">{{ error }}</div>{% endif %}
+
+{% if result %}
+<div class="tool-card tool-result">
+    <h2>Yearly estimate</h2>
+    <div class="tool-big {{ 'tool-profit' if result.profit >= 0 else 'tool-loss' }}">
+        ₹<span>{{ result.profit|indian }}</span> {{ 'net profit' if result.profit >= 0 else 'net loss' }}
+    </div>
+    <div class="tool-stats">
+        <div><b>{{ result.total_nuts|indian }}</b><span>nuts per year</span></div>
+        <div><b>₹{{ result.gross|indian }}</b><span>income from nuts</span></div>
+        <div><b>₹{{ result.total_cost|indian }}</b><span>total yearly cost</span></div>
+        <div><b>₹{{ result.profit_per_palm|indian(1) }}</b><span>profit per palm</span></div>
+        {% if result.break_even_price is not none %}
+        <div><b>₹{{ result.break_even_price|indian(2) }}</b><span>break-even price per nut</span></div>
+        {% endif %}
+    </div>
+
+    {% if result.total_cost %}
+    <h3>Cost breakdown</h3>
+    <div class="table-scroll"><table class="tool-table">
+        <tr><th>Cost</th><th>₹ per year</th></tr>
+        {% for key, label in cost_fields %}{% if result.costs[key] %}<tr><td>{{ label }}</td><td>{{ result.costs[key]|indian }}</td></tr>{% endif %}{% endfor %}
+        <tr><td><strong>Total</strong></td><td><strong>{{ result.total_cost|indian }}</strong></td></tr>
+    </table></div>
+    {% endif %}
+
+    <h3>What if the selling price changes?</h3>
+    <div class="table-scroll"><table class="tool-table">
+        <tr><th>Price change</th><th>Price per nut</th><th>Income</th><th>Net profit</th></tr>
+        {% for s in result.scenarios %}
+        <tr><td>{{ '+' if s.change > 0 }}{{ s.change }}%</td><td>₹{{ s.price|indian(2) }}</td><td>₹{{ s.gross|indian }}</td>
+            <td class="{{ 'tool-profit-text' if s.profit >= 0 else 'tool-loss-text' }}">₹{{ s.profit|indian }}</td></tr>
+        {% endfor %}
+    </table></div>
+
+    <div class="tool-how">
+        <strong>How this was calculated</strong>
+        <p>Nuts per year = palms x nuts per palm = {{ result.palms|indian }} x {{ result.nuts_per_palm|indian(1) }}.
+        Income = nuts x price per nut. Net profit = income - total cost. Break-even price = total cost / nuts: the lowest price per nut at which you do not lose money.</p>
+        <p>This uses only the numbers you typed, so it is an estimate of your own garden and not a forecast. Use your own harvest and expense records for the best result. Compare your price with the <a href="{{ url_for('prices') }}">Market Prices</a> page.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

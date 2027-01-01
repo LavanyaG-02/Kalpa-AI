@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Payment (Demo) | Kalpavriksha{% endblock %}
+{% block content %}
+<section class="section shop-page">
+    <h1>Payment</h1>
+    <div class="demo-banner">DEMO PAYMENT: nothing is charged. Do not enter any real card, UPI or bank details anywhere on this site.</div>
+    <p>Order <strong>{{ order.order_no }}</strong> &middot; Amount: <strong>₹{{ order.total }}</strong></p>
+    <form method="post" class="shop-form">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <fieldset>
+            <legend>Choose a payment method (simulation)</legend>
+            <label class="radio-row"><input type="radio" name="method" value="UPI" checked> UPI</label>
+            <label class="radio-row"><input type="radio" name="method" value="Card"> Debit / credit card</label>
+            <label class="radio-row"><input type="radio" name="method" value="Cash on delivery"> Cash on delivery</label>
+        </fieldset>
+        <button type="submit" class="primary-btn">Confirm (demo)</button>
+    </form>
+</section>
+{% endblock %}
